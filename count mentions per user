@@ -1,0 +1,34 @@
+class Solution:
+    def countMentions(self, numberOfUsers: int, events: List[List[str]]) -> List[int]:
+        parsed = [(typ, int(ts), arg) for typ, ts, arg in events]
+        parsed.sort(key=lambda x: (x[1], 0 if x[0] == "OFFLINE" else 1))
+
+        mentions = [0] * numberOfUsers
+        is_online = [True] * numberOfUsers
+        offline_until = [0] * numberOfUsers
+
+        for typ, ts, arg in parsed:
+            for u in range(numberOfUsers):
+                if not is_online[u] and ts >= offline_until[u]:
+                    is_online[u] = True
+
+            if typ == "OFFLINE":
+                user = int(arg)
+                is_online[user] = False
+                offline_until[user] = ts + 60
+
+            else:
+                tokens = arg.split()
+                for token in tokens:
+                    if token == "ALL":
+                        for u in range(numberOfUsers):
+                            mentions[u] += 1
+                    elif token == "HERE":
+                        for u in range(numberOfUsers):
+                            if is_online[u]:
+                                mentions[u] += 1
+                    else:
+                        user = int(token[2:])
+                        mentions[user] += 1
+
+        return mentions
